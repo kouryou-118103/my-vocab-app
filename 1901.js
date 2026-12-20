@@ -198,23 +198,32 @@ const ABCIndex = new Map(ABCnum.map((v, i) => [v, i]));//いやらしいモー�
     }
   }, true);
 })();
-// ===== カスタム色 =====
-// appTheme（gpt / claude / gemini）を土台にして、カラーピッカーで変えた色を上に重ねる。
-// ライト用は color_--b、ダーク用は color_dark_--b のような名前で保存する。
-// カスタム色が1つでも保存されていれば「カスタム」状態。
+// ===== テーマとカスタム色 =====
+// テーマ（gpt / claude / gemini）はライト用を appTheme、ダーク用を appThemeDark に保存する。
+// その上に、カラーピッカーで変えた色を重ねる。ライト用は color_--b、ダーク用は color_dark_--b のような名前。
+// ライト・ダークそれぞれ、カスタム色が1つでも保存されていればその列は「カスタム」状態。
 const CUSTOM_COLOR_VARS = ["--b","--t","--lk","--lkh","--cbg","--bbg","--bt","--bh","--h1c"];
 function customColorKey(v, dark) {
   return dark ? `color_dark_${v}` : `color_${v}`;
 }
-function hasCustomColors() {
-  return CUSTOM_COLOR_VARS.some(v =>
-    localStorage.getItem(customColorKey(v, false)) || localStorage.getItem(customColorKey(v, true)));
+function themeKey(dark) {
+  return dark ? "appThemeDark" : "appTheme";
 }
-function clearCustomColors() {
-  CUSTOM_COLOR_VARS.forEach(v => {
-    localStorage.removeItem(customColorKey(v, false));
-    localStorage.removeItem(customColorKey(v, true));
-  });
+function getTheme(dark) {
+  return localStorage.getItem(themeKey(dark)) || "gpt";
+}
+// テーマを html の data-theme（ライト用）と data-theme-dark（ダーク用）に付ける
+function applyThemes() {
+  const root = document.documentElement;
+  const light = getTheme(false), dark = getTheme(true);
+  if (light === "gpt") delete root.dataset.theme; else root.dataset.theme = light;
+  if (dark === "gpt") delete root.dataset.themeDark; else root.dataset.themeDark = dark;
+}
+function hasCustomColors(dark) {
+  return CUSTOM_COLOR_VARS.some(v => localStorage.getItem(customColorKey(v, dark)));
+}
+function clearCustomColors(dark) {
+  CUSTOM_COLOR_VARS.forEach(v => localStorage.removeItem(customColorKey(v, dark)));
   applyCustomColors();
 }
 // 保存されたカスタム色を<style id="customColors">に書き出す。
@@ -237,6 +246,11 @@ function applyCustomColors() {
   st.textContent = (light ? `:root{${light}}` : "") + (dark ? `body.dark{${dark}}` : "");
 }
 function applySavedColors() {
+  // v3.04まではテーマが1つだったので、ダーク用が未保存ならライト用と同じにして引き継ぐ
+  if (localStorage.getItem("appThemeDark") === null && localStorage.getItem("appTheme") !== null) {
+    localStorage.setItem("appThemeDark", localStorage.getItem("appTheme"));
+  }
+  applyThemes();
   applyCustomColors();
   const savedFont = localStorage.getItem("appFont");
   if (savedFont) {
@@ -1450,17 +1464,28 @@ function showSettingsDialog() {
 
           
           <h4 style="margin-top:15px;">カラーテーマ編集</h4>
-          <p>いくつかのカラーテーマを下のピッカーに反映します。変更するとピッカーが上書きされます。</p>
-          <button id="resetColors" style="margin-top:10px;">色設定をリセット</button><br>
-          <select id="themeSelect" style="margin-bottom:10px; width:200px;">
-            <option value="gpt">GPT-4o CSS（標準）</option>
-            <option value="claude">Claude Opus 5.5 CSS</option>
-            <option value="gemini">Gemini Helium CSS</option>
-            <option value="custom" disabled>カスタム</option>
-          </select>
-          <p>選んでいるテーマをもとに色を変えられます。色を変えるとテーマは「カスタム」になります。</p>
-          <div id="colorPickerArea" style="display:grid; grid-template-columns:60px 80px 80px; gap:8px; align-items:center;">
+          <p>ライトとダークで別々にテーマを選べます。テーマを選ぶと、その列の色がAIのカラーテーマの色になります。</p>
+          <p>色を変えると、その列のテーマは「カスタム」になります。</p>
+          <div id="colorPickerArea" style="display:grid; grid-template-columns:60px minmax(0,1fr) minmax(0,1fr); gap:8px 12px; align-items:center; max-width:460px;">
             <span></span><b>ライト</b><b>ダーク</b>
+            <span>テーマ</span>
+            <select id="themeSelect" style="margin:0; width:100%;">
+              <option value="gpt">GPT-4o（標準）</option>
+              <option value="claude">Claude Opus 5.5</option>
+              <option value="gemini">Gemini Helium</option>
+              <option value="custom" disabled>カスタム</option>
+            </select>
+            <select id="themeSelectDark" style="margin:0; width:100%;">
+              <option value="gpt">GPT-4o（標準）</option>
+              <option value="claude">Claude Opus 5.5</option>
+              <option value="gemini">Gemini Helium</option>
+              <option value="custom" disabled>カスタム</option>
+            </select>
+          </div>
+          <div style="display:grid; grid-template-columns:60px minmax(0,1fr) minmax(0,1fr); gap:8px 12px; max-width:460px; margin-top:8px;">
+            <span></span>
+            <button id="resetColors" style="margin:0;">ライトをリセット</button>
+            <button id="resetColorsDark" style="margin:0;">ダークをリセット</button>
           </div>
           <div style="margin: 1em 0; --b:#f9fafb; --t:#333;">
           <table border="1" cellpadding="6" style="border-collapse:collapse; font-size:1em; background:var(--b); color:var(--t);">
@@ -1655,17 +1680,25 @@ colorVars.forEach(v => {
   label.htmlFor = `color-${v.slice(2)}`;
   colorPickerArea.appendChild(label);
   [false, true].forEach(dark => {
+    const cell = document.createElement("span");
+    cell.style.cssText = "display:flex; align-items:center; gap:8px;";
     const input = document.createElement("input");
     input.type = "color";
     input.id = `color-${dark ? "dark-" : ""}${v.slice(2)}`;
     input.title = `${v}（${dark ? "ダーク" : "ライト"}）`;
     input.style.cssText = "width:60px;height:30px;cursor:pointer;";
+    const hex = document.createElement("span");
+    hex.className = "color-hex";
+    hex.style.cssText = "font-size:0.85em; color:#888; font-family:monospace;";
     input.addEventListener("input", e => {
       localStorage.setItem(customColorKey(v, dark), e.target.value);
       applyCustomColors();
-      themeSelect.value = "custom"; // 色を変えたらテーマの表示を「カスタム」にする
+      hex.textContent = e.target.value;
+      (dark ? themeSelectDark : themeSelect).value = "custom"; // 色を変えたらその列のテーマを「カスタム」にする
     });
-    colorPickerArea.appendChild(input);
+    cell.appendChild(input);
+    cell.appendChild(hex);
+    colorPickerArea.appendChild(cell);
   });
 });
 
@@ -1698,8 +1731,11 @@ function readThemeColors() {
 function refreshColorPickers() {
   const { light, dark } = readThemeColors();
   colorVars.forEach(v => {
-    colorPickerArea.querySelector(`#color-${v.slice(2)}`).value = rgbToHex(light[v]);
-    colorPickerArea.querySelector(`#color-dark-${v.slice(2)}`).value = rgbToHex(dark[v]);
+    [[`#color-${v.slice(2)}`, light[v]], [`#color-dark-${v.slice(2)}`, dark[v]]].forEach(([sel, value]) => {
+      const input = colorPickerArea.querySelector(sel);
+      input.value = rgbToHex(value);
+      input.nextElementSibling.textContent = input.value; // 横の16進数の表示
+    });
   });
 }
 refreshColorPickers();
@@ -1712,20 +1748,28 @@ if (savedFont) {
 }
 
 const themeSelect = dialog.querySelector("#themeSelect");
-themeSelect.value = hasCustomColors() ? "custom" : (localStorage.getItem("appTheme") || "gpt");
-themeSelect.addEventListener("change", e => {
-  const v = e.target.value;
-  // カスタム色があるときは、上書きして消えることを警告する
-  if (hasCustomColors() &&
-      !confirm("カスタムした色（ライト・ダーク両方）は消えて、選んだテーマの色で上書きされます。よろしいですか？")) {
-    themeSelect.value = "custom";
-    return;
-  }
-  clearCustomColors();
-  if (v === "gpt") delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = v;
-  localStorage.setItem("appTheme", v);
-  refreshColorPickers();
+const themeSelectDark = dialog.querySelector("#themeSelectDark");
+const modeName = dark => dark ? "ダーク" : "ライト";
+const themeName = dark => { // 「Claude Opus 5.5」のような表示名
+  const opt = themeSelect.querySelector(`option[value="${getTheme(dark)}"]`);
+  return opt ? opt.textContent : getTheme(dark);
+};
+// ライト・ダークそれぞれのテーマのセレクト
+[[themeSelect, false], [themeSelectDark, true]].forEach(([sel, dark]) => {
+  sel.value = hasCustomColors(dark) ? "custom" : getTheme(dark);
+  sel.addEventListener("change", e => {
+    const v = e.target.value;
+    // その列にカスタム色があるときは、上書きして消えることを警告する
+    if (hasCustomColors(dark) &&
+        !confirm(`${modeName(dark)}のカスタムした色は消えて、選んだテーマの色で上書きされます。よろしいですか？`)) {
+      sel.value = "custom";
+      return;
+    }
+    clearCustomColors(dark);
+    localStorage.setItem(themeKey(dark), v);
+    applyThemes();
+    refreshColorPickers();
+  });
 });
 fontSelect.addEventListener("change", e => {
   document.body.style.fontFamily = e.target.value;
@@ -1779,12 +1823,15 @@ backupSection.querySelector("#lsExportFile").addEventListener("click", function(
 backupSection.querySelector("#lsImportFile").addEventListener("click", function(){
   backupSection.querySelector("#lsFileInput").click();
 });
-document.getElementById("resetColors").addEventListener("click", () => {
-  if (!hasCustomColors()) return;
-  if (!confirm("カスタムした色（ライト・ダーク両方）を消して、もとのテーマの色に戻しますか？")) return;
-  clearCustomColors();
-  themeSelect.value = localStorage.getItem("appTheme") || "gpt";
-  refreshColorPickers();
+// ライト・ダークそれぞれのリセット。その列のカスタム色だけ消して、もとのテーマに戻す
+[["#resetColors", themeSelect, false], ["#resetColorsDark", themeSelectDark, true]].forEach(([id, sel, dark]) => {
+  dialog.querySelector(id).addEventListener("click", () => {
+    if (!hasCustomColors(dark)) return;
+    if (!confirm(`${modeName(dark)}のカスタムした色を消して、${themeName(dark)}の色に戻しますか？`)) return;
+    clearCustomColors(dark);
+    sel.value = getTheme(dark);
+    refreshColorPickers();
+  });
 });
 
 backupSection.querySelector("#lsFileInput").addEventListener("change", function(e){
