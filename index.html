@@ -30,6 +30,10 @@
 
 :root{--b:#f9fafb;--t:#333;--lk:#6093ee;--lkh:#1e3a8a;--cbg:#fff;--csh:0 4px 20px rgb(0 0 0 / 10%);--h1c:#5987cb;--pc:#000;--lc:#000;--ibg:#fff;--it:#000;--ibd:#ccc;--bbg:#6093ee;--bt:#fff;--bh:#1553db;--obg:#f3f4f6;--obh:#e5e7eb;--hbg:#eef;--ht:#333;--rbg:var(--obg);--tabg:#fff;--tat:#000;--tabd:#ccc;--clbg:var(--b);--clt:#000;--clbd:#ccc;--dbg:#fff;--dbd:#ccc;--tbg:#333;--tt:#fff;--nc:#555;--mtc:#000;--mtbd:#333;--verc:var(--nc);--ulg-bg:#fff;--ulg-t:#000;--ulg-bd:#ccc;--ibg-rgb:255,255,255;}
 body.dark{--b:#161514;--t:#ccc;--lk:#6ba4ff;--lkh:#afc0df;--cbg:#000;--csh:0 4px 20px rgb(255 255 255 / 10%);--h1c:#6ba4ff;--pc:#fff;--lc:#fff;--ibg:#1e1e1e;--it:#f0f0f0;--ibd:#555;--bbg:#1e1e1e;--bt:#f1f5f9;--bh:#5e5e5e;--obg:#242424;--obh:#333;--hbg:#111;--ht:#fff;--rbg:var(--obg);--tabg:#1e1e1e;--tat:#f1f1f1;--tabd:#555;--clbg:var(--b);--clt:#ddd;--clbd:#555;--dbg:#000;--dbd:#555;--tbg:#444;--tt:#fff;--nc:#aaa;--mtc:#fff;--mtbd:#ccc;--verc:var(--nc);--ulg-bg:#000;--ulg-t:#2b2b2b;--ulg-bd:#555;--ibg-rgb:30,30,30;}
+html[data-theme="claude"]{--b:#faf9f5;--t:#141413;--cbg:#fff;--h1c:#c96442;--bbg:#c96442;--bt:#fff;--bh:#a9583e;--lkh:#a9583e;--obg:#f0eee6;--obh:#e8e6dc;--hbg:#f5f4ed;}
+html[data-theme="claude"] body.dark{--b:#262624;--t:#e8e6e3;--cbg:#1f1e1d;--h1c:#d97757;--bbg:#d97757;--bh:#c6613f;--obg:#30302e;--obh:#3a3a37;--hbg:#30302e;}
+html[data-theme="gemini"]{--b:#f8f9fc;--t:#1f1f1f;--cbg:#fff;--h1c:#0b57d0;--bbg:#0b57d0;--bt:#fff;--bh:#0842a0;--lkh:#0842a0;--obg:#f0f4f9;--obh:#e3e8f0;--hbg:#e8f0fe;}
+html[data-theme="gemini"] body.dark{--b:#131314;--t:#e3e3e3;--cbg:#1e1f20;--h1c:#a8c7fa;--bbg:#8ab4f8;--bt:#131314;--bh:#a8c7fa;--lkh:#c2e7ff;--obg:#282a2c;--obh:#333537;--hbg:#282a2c;}
 body {
 	font-family: 'Segoe UI', sans-serif;
 	background: var(--b);
@@ -335,6 +339,8 @@ dl.shortcuts dd {
 <script>
   (function suppressInitialTransitionAndDark(){
     try {
+	　var theme = localStorage.getItem('appTheme');
+	　if (theme && theme !== 'gpt') document.documentElement.dataset.theme = theme;
       var st = document.createElement('style');
       st.id = 'suppress-trans';
       st.textContent = '* { transition: none !important; }';
