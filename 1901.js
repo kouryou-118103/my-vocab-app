@@ -1451,6 +1451,7 @@ function showSettingsDialog() {
           
           <h4 style="margin-top:15px;">カラーテーマ編集</h4>
           <p>いくつかのカラーテーマを下のピッカーに反映します。変更するとピッカーが上書きされます。</p>
+          <button id="resetColors" style="margin-top:10px;">色設定をリセット</button>
           <select id="themeSelect" style="margin-bottom:10px; width:200px;">
             <option value="gpt">GPT-4o CSS（標準）</option>
             <option value="claude">Claude Opus 5.5 CSS</option>
@@ -1458,7 +1459,6 @@ function showSettingsDialog() {
             <option value="custom" disabled>カスタム</option>
           </select>
           <p>選んでいるテーマをもとに色を変えられます。色を変えるとテーマは「カスタム」になります。</p>
-          <button id="resetColors" style="margin-top:10px;">色設定をリセット</button>
           <div id="colorPickerArea" style="display:grid; grid-template-columns:60px 80px 80px; gap:8px; align-items:center;">
             <span></span><b>ライト</b><b>ダーク</b>
           </div>
