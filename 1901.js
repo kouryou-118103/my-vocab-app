@@ -250,7 +250,6 @@ function applySavedColors() {
   if (localStorage.getItem("appThemeDark") === null && localStorage.getItem("appTheme") !== null) {
     localStorage.setItem("appThemeDark", localStorage.getItem("appTheme"));
   }
-  }
   [false, true].forEach(dark => {
     if (localStorage.getItem(themeKey(dark)) === null) {
       localStorage.setItem(themeKey(dark), hasCustomColors(dark) ? "gpt" : "claude");
