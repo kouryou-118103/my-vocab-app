@@ -339,10 +339,11 @@ dl.shortcuts dd {
   (function suppressInitialTransitionAndDark(){
     try {
 	　var theme = localStorage.getItem('appTheme');
-	　var themeDark = localStorage.getItem('appThemeDark') || theme;
+	　var themeDark = localStorage.getItem('appThemeDark') || theme || 'claude';
 　　　if (themeDark && themeDark !== 'gpt') document.documentElement.dataset.themeDark = themeDark;
-	　if (theme && theme !== 'gpt') document.documentElement.dataset.theme = theme;
-      var st = document.createElement('style');
+	 theme = theme || 'claude';
+	 if (theme !== 'gpt') document.documentElement.dataset.theme = theme;
+	　var st = document.createElement('style');
       st.id = 'suppress-trans';
       st.textContent = '* { transition: none !important; }';
       document.head.appendChild(st);
