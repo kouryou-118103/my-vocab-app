@@ -194,6 +194,24 @@ textarea {
 	display: flex;
 	gap: 0.5em;
 }
+.dialog-content p {
+	margin: 0;
+}
+.hidden-word {
+	display: inline-block;
+	width: 4em;
+	height: 1.2em;
+	background: var(--pc);
+	border-radius: 3px;
+	cursor: pointer;
+	vertical-align: middle;
+}
+label:has(input:disabled),
+label:has(+ :disabled),
+#settings > :disabled,
+.range-container :disabled {
+	opacity: 0.5;
+}
 .toast {
 	position: fixed;
 	bottom: 20px;
@@ -387,6 +405,15 @@ dl.shortcuts dd {
     </div>
   </div>
 </div>
+<div id="speechDialog" class="dialog">
+  <div class="dialog-content">
+    <p>単語を隠すを有効にするには、読み上げる設定にする必要があります。</p>
+    <div class="dialog-buttons">
+      <button id="openSpeechSettings">設定を開く</button>
+      <button id="closeSpeechDialog">閉じる</button>
+    </div>
+  </div>
+</div>
 <label for="direction" id="direction-label">出題方向</label>
 <select id="direction" title="問題にする言語を変更できます。">
   <option value="en-ja">英語 → 日本語</option>
@@ -410,6 +437,7 @@ dl.shortcuts dd {
       <label title="単語をキーボードによる入力でテストします。つづりを確認したいときに使います。"><input type="checkbox" id="inputMode"> 単語入力モード（日本語→英語専用）</label>
       <label title="ABC順で近いものを選択肢に出します。範囲が狭いとうまくいかないことがあります。"><input type="checkbox" id="evilMode"> いやらしいモード（選択肢がABC順で近い）</label>
       <label title="フラッシュカード風に問題を出せます。"><input type="checkbox" id="flashcard-mode">フラッシュカードモード</label>
+      <label title="問題の英単語を黒く隠し、読み上げだけで答えます。黒い部分をクリックすると単語が見えます。「単語を読み上げる」設定が必要です。"><input type="checkbox" id="hideWordMode"> 単語を隠す（英語→日本語専用）</label>
 
       <label for="autoNextInterval">オート次へ間隔(ms)</label>
       <input type="number" id="autoNextInterval" value="0" min="0" title="問題の正解画面が表示される時間です。0のときは「次へ」ボタンが表示されます。単位はms(ミリ秒)です。">
